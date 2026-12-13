@@ -1,0 +1,33 @@
+<UserControl x:Class="Inventory.App.Views.TransactionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}" Text="Bills and history" />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="View / print" Style="{StaticResource PrimaryButton}" Command="{Binding OpenCommand}" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <DatePicker SelectedDate="{Binding From}" Width="130" />
+                <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0,6,0" />
+                <DatePicker SelectedDate="{Binding To}" Width="130" />
+                <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" DisplayMemberPath="Label" Width="160" Margin="12,0,0,0" />
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="220" Margin="8,0,0,0"
+                         ToolTip="Search by bill number or customer/supplier name" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding Summary}" Margin="0,8,0,0" />
+        <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True" MouseDoubleClick="Grid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Number" Binding="{Binding Number}" Width="110" />
+                <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat='dd-MM-yyyy HH:mm'}" Width="140" />
+                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120" />
+                <DataGridTextColumn Header="Customer / supplier" Binding="{Binding Party.Name}" Width="2*" />
+                <DataGridTextColumn Header="Total" Binding="{Binding Total, Converter={StaticResource Money}}" Width="120" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Paid" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="120" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Balance" Binding="{Binding Balance, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Payment" Binding="{Binding PaymentMode}" Width="100" />
+                <DataGridTextColumn Header="By" Binding="{Binding User.Username}" Width="100" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

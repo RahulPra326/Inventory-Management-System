@@ -1,0 +1,12 @@
+<Window x:Class="Inventory.App.Dialogs.BillPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bill preview" Width="760" Height="860" WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16">
+            <Button Content="Close" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Print" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Print_Click" />
+        </StackPanel>
+        <FlowDocumentScrollViewer x:Name="Viewer" Background="White" Margin="16,16,16,0" />
+    </DockPanel>
+</Window>

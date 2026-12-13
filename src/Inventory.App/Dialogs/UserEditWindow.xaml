@@ -1,0 +1,24 @@
+<Window x:Class="Inventory.App.Dialogs.UserEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="User" Width="380" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <StackPanel Margin="20">
+        <StackPanel x:Name="NewUserPanel">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Username *" Margin="0,0,0,3" />
+            <TextBox x:Name="UsernameBox" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Full name" />
+            <TextBox x:Name="FullNameBox" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Role" />
+            <ComboBox x:Name="RoleBox" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Password * (at least 6 characters)" />
+        <PasswordBox x:Name="PasswordBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Confirm password *" />
+        <PasswordBox x:Name="ConfirmBox" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

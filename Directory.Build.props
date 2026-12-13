@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Lets the Windows (WPF) project compile on non-Windows build machines too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

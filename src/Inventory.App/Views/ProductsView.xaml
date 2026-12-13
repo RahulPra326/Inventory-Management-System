@@ -1,0 +1,47 @@
+<UserControl x:Class="Inventory.App.Views.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}" Text="{Binding Title}" />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Hide / restore" Command="{Binding ToggleActiveCommand}" Margin="8,0,0,0"
+                        Visibility="{Binding IsOwner, Converter={StaticResource BoolToVis}}" />
+                <Button Content="Edit" Command="{Binding EditCommand}" Margin="8,0,0,0" />
+                <Button Content="+ Add product" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" Margin="8,0,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="280"
+                         ToolTip="Search by code, name or any field value" />
+                <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Width="180" Margin="8,0,0,0" />
+                <CheckBox Content="Show hidden" IsChecked="{Binding ShowInactive}" Margin="12,0,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding Summary}" Margin="0,8,0,0" />
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True"
+                  MouseDoubleClick="Grid_MouseDoubleClick">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLow}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource WarningBackBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Product.IsActive}" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Code" Binding="{Binding Product.Sku}" Width="110" />
+                <DataGridTextColumn Header="Name" Binding="{Binding Product.Name}" Width="2*" />
+                <DataGridTextColumn Header="Category" Binding="{Binding Product.Category.Name}" Width="*" />
+                <DataGridTextColumn Header="Unit" Binding="{Binding Product.Unit}" Width="60" />
+                <DataGridTextColumn x:Name="CostColumn" Header="Cost price" Binding="{Binding Product.CostPrice, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Sale price" Binding="{Binding Product.SalePrice, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="In stock" Binding="{Binding Stock, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Reorder at" Binding="{Binding Product.ReorderLevel, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource RightCell}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

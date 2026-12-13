@@ -1,0 +1,48 @@
+<Window x:Class="Inventory.App.Dialogs.ProductEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Product" Width="640" Height="640" WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Basic details" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Name *" />
+                    <TextBox x:Name="NameBox" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Code / tag number (leave blank to generate)" TextWrapping="Wrap" />
+                    <TextBox x:Name="SkuBox" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Category" />
+                    <ComboBox x:Name="CategoryBox" SelectionChanged="CategoryBox_SelectionChanged" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Unit" />
+                    <ComboBox x:Name="UnitBox" IsEditable="True" />
+                    <StackPanel x:Name="CostPanel">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Cost price" />
+                        <TextBox x:Name="CostBox" />
+                    </StackPanel>
+                    <TextBlock x:Name="SaleLabel" Style="{StaticResource FieldLabel}" Text="Sale price" TextWrapping="Wrap" />
+                    <TextBox x:Name="SaleBox" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Tax %" />
+                    <TextBox x:Name="TaxBox" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Reorder when stock falls to" />
+                    <TextBox x:Name="ReorderBox" />
+                    <CheckBox x:Name="ActiveBox" Content="Active (shown in searches and billing)" Margin="0,12,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="More details" />
+                    <TextBlock x:Name="NoFieldsText" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                               Text="No extra fields yet. The owner can add fields such as size, colour or weight in Settings." />
+                    <StackPanel x:Name="FieldsPanel" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

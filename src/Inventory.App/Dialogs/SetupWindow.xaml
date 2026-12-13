@@ -1,0 +1,48 @@
+<Window x:Class="Inventory.App.Dialogs.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Set up your shop - Inventory Management" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Style="{StaticResource AppWindow}">
+    <Border Style="{StaticResource Card}" Margin="20">
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitle}" Text="Welcome! Let's set up your shop" />
+            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                       Text="Pick the shop type closest to yours. It adds starter categories and product fields that you can change later in Settings." />
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Shop name *" />
+                    <TextBox x:Name="ShopName" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Shop type" />
+                    <ComboBox x:Name="TemplateBox" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Phone" />
+                    <TextBox x:Name="Phone" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Tax number (GSTIN)" />
+                    <TextBox x:Name="TaxNumber" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Address" />
+                    <TextBox x:Name="Address" AcceptsReturn="True" Height="54" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Owner's full name" />
+                    <TextBox x:Name="OwnerName" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Owner username *" />
+                    <TextBox x:Name="Username" Text="admin" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Password * (at least 6 characters)" />
+                    <PasswordBox x:Name="Password" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Confirm password *" />
+                    <PasswordBox x:Name="Confirm" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Currency symbol" />
+                    <TextBox x:Name="Currency" Text="₹" Width="60" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+                <Button Content="Create shop" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Create_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

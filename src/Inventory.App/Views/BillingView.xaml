@@ -1,0 +1,166 @@
+<UserControl x:Class="Inventory.App.Views.BillingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="OnLoaded">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="300" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: items -->
+        <DockPanel Margin="0,0,16,0">
+            <StackPanel DockPanel.Dock="Top">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Title}" />
+                    <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="Label"
+                              Width="240" Margin="20,0,0,14" Visibility="{Binding ShowTypeChoice, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Text="{Binding Hint}" Margin="0,0,0,6" />
+                <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" FontSize="15"
+                         PreviewKeyDown="SearchBox_PreviewKeyDown" />
+                <ListBox x:Name="MatchList" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}" MaxHeight="190"
+                         MouseDoubleClick="MatchList_MouseDoubleClick" KeyDown="MatchList_KeyDown"
+                         Visibility="{Binding Matches.Count, Converter={StaticResource CountToVis}}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Width="560">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Product.Sku}" Style="{StaticResource Muted}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Product.Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{Binding Stock, StringFormat='Stock: {0:0.###}'}" Style="{StaticResource Muted}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Product.SalePrice, Converter={StaticResource Money}}" HorizontalAlignment="Right" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding Lines}" Margin="0,12,0,0" CanUserSortColumns="False" HorizontalScrollBarVisibility="Auto">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Item" Width="*" MinWidth="220" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Product}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Stock" Binding="{Binding StockAvailable, StringFormat='0.###'}" IsReadOnly="True" Width="58" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Qty" Binding="{Binding Qty, StringFormat='0.###'}" Width="58" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Unit" Binding="{Binding Product.Unit}" IsReadOnly="True" Width="48" />
+                    <DataGridTextColumn Header="Rate" Binding="{Binding Rate, StringFormat='0.00'}" Width="92" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Disc." Binding="{Binding Discount, StringFormat='0.00'}" Width="66" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Tax %" Binding="{Binding TaxRate, StringFormat='0.##'}" Width="56" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Amount" Binding="{Binding Amount, Converter={StaticResource Money}}" IsReadOnly="True" Width="104" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTemplateColumn Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10" FontWeight="Normal" Padding="7,0" MinHeight="24" ToolTip="Remove" Style="{StaticResource DangerButton}"
+                                        Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <!-- Right: bill details on top (scrolls), totals + payment + buttons pinned at the bottom -->
+        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="36" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Subtotal" Style="{StaticResource Muted}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Totals.Subtotal, Converter={StaticResource Money}}" />
+                        <TextBlock Grid.Row="1" Text="Tax" Style="{StaticResource Muted}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Totals.Tax, Converter={StaticResource Money}}" />
+                        <TextBlock Grid.Row="2" Text="Bill discount" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Width="100" TextAlignment="Right" Padding="6,4" VerticalAlignment="Center"
+                                 Text="{Binding BillDiscount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+                        <Border Grid.Row="3" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,8,0,0">
+                            <DockPanel>
+                                <TextBlock Text="{Binding Totals.Total, Converter={StaticResource Money}}" DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold" />
+                                <TextBlock Text="Total" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid Margin="0,6,0,0" Visibility="{Binding ShowPayment, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Payment mode" Margin="0,6,0,4" />
+                            <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding PaymentMode}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Amount paid" Margin="0,6,0,4" />
+                            <TextBox Text="{Binding PaidAmount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" TextAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding Balance, Converter={StaticResource Money}, StringFormat='Balance due: {0}'}" Margin="0,6,0,0"
+                               Style="{StaticResource Muted}" Visibility="{Binding ShowPayment, Converter={StaticResource BoolToVis}}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="Save and print" Style="{StaticResource PrimaryButton}" Command="{Binding SaveAndPrintCommand}"
+                                Visibility="{Binding HasParty, Converter={StaticResource BoolToVis}}" />
+                        <Button Grid.Column="2" Content="Save" Command="{Binding SaveCommand}" />
+                    </Grid>
+                    <Button Content="Clear bill" Style="{StaticResource LinkButton}" Command="{Binding ClearCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Date" Margin="0,0,0,4" />
+                        <DatePicker SelectedDate="{Binding Date}" />
+
+                        <StackPanel Visibility="{Binding HasParty, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PartyLabel}" Margin="0,10,0,4" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="+ New" Margin="6,0,0,0" Padding="10,0" Command="{Binding NewPartyCommand}" />
+                                <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" IsEditable="False" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding ShowRate, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Today's rate per gram" Margin="0,10,0,4" />
+                            <TextBox Text="{Binding CurrentRate, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+                            <Border Background="{DynamicResource WarningBackBrush}" CornerRadius="6" Padding="8,6" Margin="0,6,0,0"
+                                    Visibility="{Binding NeedsRate, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" FontSize="12"
+                                           Text="Enter today's rate. Until then, items use their fixed sale price instead of weight × rate." />
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Notes" Margin="0,10,0,4" />
+                        <TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="44" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

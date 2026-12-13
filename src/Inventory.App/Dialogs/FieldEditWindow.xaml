@@ -1,0 +1,26 @@
+<Window x:Class="Inventory.App.Dialogs.FieldEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Product field" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <StackPanel Margin="20">
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Field name *" Margin="0,0,0,3" />
+        <TextBox x:Name="NameBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Type" />
+        <ComboBox x:Name="TypeBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Choices for a List field (comma-separated)" />
+        <TextBox x:Name="OptionsBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Only for category" />
+        <ComboBox x:Name="CategoryBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Pricing role (for weight-based pricing)" />
+        <ComboBox x:Name="RoleBox" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Display order" />
+        <TextBox x:Name="OrderBox" Width="80" HorizontalAlignment="Left" />
+        <CheckBox x:Name="RequiredBox" Content="Required" Margin="0,12,0,0" />
+        <CheckBox x:Name="OnBillBox" Content="Print on bills" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>
