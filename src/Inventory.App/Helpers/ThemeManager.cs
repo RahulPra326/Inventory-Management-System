@@ -1,5 +1,3 @@
-using System.IO;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 
@@ -29,24 +27,10 @@ public static class ThemeManager
 
     public static ThemeInfo Current { get; private set; } = Themes[0];
 
-    private static string SettingsPath => Path.Combine(
-        Path.GetDirectoryName(Path.GetFullPath(Inventory.Core.Data.Database.DefaultPath))!, "settings.json");
-
-    private record Settings(string Theme);
-
     /// <summary>Applies the theme saved on this computer, or the default one.</summary>
     public static void ApplySaved()
     {
-        string? key = null;
-        try
-        {
-            if (File.Exists(SettingsPath))
-                key = JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath))?.Theme;
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
-        {
-            // A damaged settings file just means the default theme.
-        }
+        var key = LocalSettings.Load().Theme;
         Apply(Themes.FirstOrDefault(t => t.Key == key) ?? Themes[0], save: false);
     }
 
@@ -59,15 +43,6 @@ public static class ThemeManager
         var dictionaries = Application.Current.Resources.MergedDictionaries;
         dictionaries[0] = palette;
         Current = theme;
-        if (!save) return;
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(theme.Key)));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The theme still applies for this session.
-        }
+        if (save) LocalSettings.Update(x => x.Theme = theme.Key);
     }
 }

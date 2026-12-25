@@ -4,6 +4,9 @@
                     xmlns:v="clr-namespace:Inventory.App.Views">
     <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:BillingViewModel}"><v:BillingView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReturnsViewModel}"><v:ReturnsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReturnFromBillViewModel}"><v:ReturnFromBillView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:OldItemPurchaseViewModel}"><v:OldItemPurchaseView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ProductsViewModel}"><v:ProductsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:TransactionsViewModel}"><v:TransactionsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PartiesViewModel}"><v:PartiesView /></DataTemplate>

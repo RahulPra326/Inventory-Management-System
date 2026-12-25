@@ -38,11 +38,16 @@ public partial class ShellWindow : Window
 
     private void SignOut_Click(object sender, RoutedEventArgs e)
     {
-        if (!Ui.Confirm("Sign out?")) return;
+        if (Ui.Confirm("Sign out?")) SignOut();
+    }
+
+    /// <summary>Closes this window and returns to the start page.</summary>
+    public void SignOut()
+    {
         IsLoggingOut = true;
         AppServices.Session.User = null;
         AppServices.Session.Shop = null;
         Close();
-        ((App)Application.Current).ShowLogin();
+        ((App)Application.Current).ShowLanding();
     }
 }

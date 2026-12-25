@@ -1,0 +1,12 @@
+<UserControl x:Class="Inventory.App.Views.ReturnsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+            <RadioButton Content="Customer return, from the bill" IsChecked="{Binding FromBill}" GroupName="returnKind" Margin="0,0,24,0" />
+            <RadioButton Content="Customer return without a bill" IsChecked="{Binding WithoutBill}" GroupName="returnKind" Margin="0,0,24,0" />
+            <RadioButton Content="Return to supplier" IsChecked="{Binding ToSupplier}" GroupName="returnKind" />
+        </StackPanel>
+        <ContentControl Content="{Binding Current}" Focusable="False" />
+    </DockPanel>
+</UserControl>

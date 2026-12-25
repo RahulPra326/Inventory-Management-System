@@ -35,7 +35,7 @@ public class PartyService
     public void Delete(int partyId)
     {
         using var db = _db.Create();
-        if (db.Txns.Any(t => t.PartyId == partyId))
+        if (db.Txns.Any(t => t.PartyId == partyId) || db.Payments.Any(p => p.PartyId == partyId))
             throw new InvalidOperationException("This contact has bills and cannot be deleted.");
         db.Parties.Where(p => p.Id == partyId).ExecuteDelete();
     }

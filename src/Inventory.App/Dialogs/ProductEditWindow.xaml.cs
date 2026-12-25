@@ -15,6 +15,7 @@ public partial class ProductEditWindow : Window
     public ProductEditWindow(Product product)
     {
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height - 20;
         Owner = Application.Current.MainWindow;
         _product = product;
         _values = product.FieldValues.ToDictionary(v => v.FieldDefId, v => v.Value);
@@ -22,7 +23,11 @@ public partial class ProductEditWindow : Window
 
         var shop = AppServices.Session.Shop!;
         if (shop.PricingMode == PricingMode.RateBased)
-            SaleLabel.Text = "Sale price (used only when the item has no weight; otherwise weight × today's rate + making charge)";
+            SaleLabel.Text = shop.UseMakingCharges
+                ? "Sale price (used only when the item has no weight; otherwise weight × today's rate + making charge)"
+                : "Sale price (used only when the item has no weight; otherwise weight × today's rate)";
+        // Not GST registered: hidden, but the saved rate is kept for the day the shop registers.
+        TaxPanel.Visibility = shop.ChargesGst ? Visibility.Visible : Visibility.Collapsed;
         CostPanel.Visibility = AppServices.Session.IsOwner ? Visibility.Visible : Visibility.Collapsed;
 
         var categories = new List<Category> { NoCategory };
@@ -120,7 +125,9 @@ public partial class ProductEditWindow : Window
         {
             Id = _product.Id, ShopId = _product.ShopId, Name = NameBox.Text, Sku = SkuBox.Text,
             CategoryId = SelectedCategoryId, Unit = UnitBox.Text, CostPrice = cost, SalePrice = sale,
-            TaxRate = tax, ReorderLevel = reorder, IsActive = ActiveBox.IsChecked == true
+            TaxRate = tax, ReorderLevel = reorder, IsActive = ActiveBox.IsChecked == true,
+            // Making charge is entered on the bill; the product keeps its saved one (or the shop default when new) as the starting value.
+            MakingType = _product.MakingType, MakingValue = _product.MakingValue
         };
         if (Ui.Try(() => AppServices.Products.Save(p, _values))) DialogResult = true;
     }

@@ -5,18 +5,29 @@
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}" Text="{Binding Title}" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Excel sheet" Command="{Binding DownloadTemplateCommand}" Margin="8,0,0,0"
+                        ToolTip="Download an Excel sheet for adding or updating products in bulk"
+                        Visibility="{Binding IsOwner, Converter={StaticResource BoolToVis}}" />
+                <Button Content="Import from Excel" Command="{Binding ImportExcelCommand}" Margin="8,0,0,0"
+                        Visibility="{Binding IsOwner, Converter={StaticResource BoolToVis}}" />
                 <Button Content="Hide / restore" Command="{Binding ToggleActiveCommand}" Margin="8,0,0,0"
                         Visibility="{Binding IsOwner, Converter={StaticResource BoolToVis}}" />
                 <Button Content="Edit" Command="{Binding EditCommand}" Margin="8,0,0,0" />
                 <Button Content="+ Add product" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" Margin="8,0,0,0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal">
-                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="280"
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="280" Tag="Search by code, name, HUID..."
                          ToolTip="Search by code, name or any field value" />
                 <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Width="180" Margin="8,0,0,0" />
-                <CheckBox Content="Show hidden" IsChecked="{Binding ShowInactive}" Margin="12,0,0,0" />
             </StackPanel>
         </DockPanel>
+        <!-- On its own row so the buttons above never cover it on small screens. -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+            <CheckBox Content="Show sold-out items" IsChecked="{Binding ShowSoldOut}" Margin="0,0,20,0" VerticalAlignment="Center"
+                      ToolTip="Items that were sold and have no stock left"
+                      Visibility="{Binding CanFilterSoldOut, Converter={StaticResource BoolToVis}}" />
+            <CheckBox Content="Show hidden" IsChecked="{Binding ShowInactive}" Margin="0" VerticalAlignment="Center" />
+        </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding Summary}" Margin="0,8,0,0" />
         <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True"
                   MouseDoubleClick="Grid_MouseDoubleClick">
@@ -39,6 +50,7 @@
                 <DataGridTextColumn Header="Unit" Binding="{Binding Product.Unit}" Width="60" />
                 <DataGridTextColumn x:Name="CostColumn" Header="Cost price" Binding="{Binding Product.CostPrice, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
                 <DataGridTextColumn Header="Sale price" Binding="{Binding Product.SalePrice, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn x:Name="MakingColumn" Header="Making" Binding="{Binding MakingText}" Width="90" ElementStyle="{StaticResource RightCell}" />
                 <DataGridTextColumn Header="In stock" Binding="{Binding Stock, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource RightCell}" />
                 <DataGridTextColumn Header="Reorder at" Binding="{Binding Product.ReorderLevel, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource RightCell}" />
             </DataGrid.Columns>

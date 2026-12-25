@@ -11,10 +11,11 @@ a jewelry shop, or size and colour for a clothing shop).
 - Products with custom fields, search by code, name or any field value, reorder levels
 - Sales bills, purchases, customer and supplier returns, stock adjustments
 - Stock is calculated from every movement, so history always explains the number
-- Weight-based pricing for jewelry: price = weight × today's rate + making charge
+- Weight-based pricing for jewelry: price = weight × today's rate + making charge, with a separate daily rate for each metal and purity
+- Old items taken in exchange on a sale, or bought from a customer for cash
 - Printable bills with CGST and SGST split when the shop has a GSTIN
 - Dashboard, low-stock list, bill history, customers and suppliers
-- One-click backup of all data
+- One-click backup, daily backups to a folder you choose, and restore with checks and a safety copy
 - Forgot password: a recovery code is shown once when the shop is set up. Use it on the sign-in
   screen to set a new password. The owner can create a new code in Settings > Users, and can
   reset any staff password there.
@@ -42,7 +43,8 @@ Installing a new version never deletes shop records:
 
 - The data lives in `%LocalAppData%\InventoryManagement\inventory.db`, separate from the program folder, so replacing the exe does not touch it.
 - The database has a version number. On start, a newer app backs up the file to `backups\before-upgrade-...db` and then applies only the new upgrade steps (adding tables or columns, never dropping data).
-- A daily copy is also saved to `backups\daily-YYYY-MM-DD.db`, keeping the newest 10.
+- A daily copy is also saved as `daily-YYYY-MM-DD.db`, keeping the newest 10, in the `backups` folder or the folder chosen in Settings > Backup.
+- Settings > Backup can restore a backup, also one from an older version. The current data is first saved as `backups\before-restore-...db`.
 
 For developers: to change the data model, add a property to the entity and add a new numbered step to
 `Migrations` in `src/Inventory.Core/Data/Database.cs`. Never edit or remove a step that has shipped.

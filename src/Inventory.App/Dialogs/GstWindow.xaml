@@ -1,0 +1,24 @@
+<Window x:Class="Inventory.App.Dialogs.GstWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GST registration" Width="470" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}">
+    <StackPanel Margin="24">
+        <TextBlock Style="{StaticResource SectionTitle}" Text="Is your shop registered for GST?" />
+        <RadioButton x:Name="No" GroupName="gst" Margin="0,8,0,0" Checked="Choice_Changed"
+                     Content="No, the shop is not registered" />
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="22,2,0,8" Text="No tax is added to your sales, and bills are titled INVOICE." />
+        <RadioButton x:Name="Yes" GroupName="gst" Checked="Choice_Changed" Content="Yes, the shop is registered" />
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="22,2,0,0" Text="Sales are taxed at each product's tax %, and bills are TAX INVOICEs with your GSTIN." />
+        <StackPanel x:Name="GstinPanel" Margin="22,0,0,0" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="GSTIN * (15 characters)" />
+            <TextBox x:Name="Gstin" AutomationProperties.Name="GSTIN" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,14,0,0"
+                   Text="Bills already made do not change. You can change the answer later in Settings." />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Ask me later" IsCancel="True" Margin="0,0,8,0" />
+            <Button x:Name="SaveButton" Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" IsEnabled="False" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

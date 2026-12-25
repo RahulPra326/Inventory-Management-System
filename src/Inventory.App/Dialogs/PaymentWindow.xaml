@@ -1,0 +1,55 @@
+<Window x:Class="Inventory.App.Dialogs.PaymentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Width="640" Height="560" MinWidth="560" MinHeight="460"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding UnpaidText}" TextWrapping="Wrap" />
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding AmountLabel}" />
+                <TextBox x:Name="AmountBox" AutomationProperties.Name="Amount" TextAlignment="Right" FontWeight="SemiBold"
+                         Text="{Binding Amount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Payment mode" />
+                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="Payment mode">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumLabel}}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Date" />
+                <DatePicker SelectedDate="{Binding Date}" />
+            </StackPanel>
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource FieldLabel}" Text="Note" />
+        <TextBox DockPanel.Dock="Top" Text="{Binding Note}" MaxLength="200" AutomationProperties.Name="Note" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+                <Button Content="Save" Click="Save_Click" Margin="0,0,8,0" />
+                <Button Content="Save and print" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="SaveAndPrint_Click" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding LeftText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,14,0,6">
+            <Button DockPanel.Dock="Right" Content="Oldest first" Style="{StaticResource LinkButton}" Command="{Binding OldestFirstCommand}" VerticalAlignment="Center" />
+            <TextBlock Style="{StaticResource Muted}" Text="The oldest bill is settled first. Change the last column to split it another way." TextWrapping="Wrap" />
+        </DockPanel>
+        <DataGrid ItemsSource="{Binding Bills}" HorizontalScrollBarVisibility="Auto" CanUserSortColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Bill" Binding="{Binding Bill.Number}" IsReadOnly="True" Width="96" />
+                <DataGridTextColumn Header="Date" Binding="{Binding Bill.Date, StringFormat='dd-MM-yyyy'}" IsReadOnly="True" Width="98" />
+                <DataGridTextColumn Header="Type" Binding="{Binding Bill.Type, Converter={StaticResource EnumLabel}}" IsReadOnly="True" Width="*" MinWidth="110" />
+                <DataGridTextColumn Header="Unpaid" Binding="{Binding Bill.Due, Converter={StaticResource Money}}" IsReadOnly="True" Width="116" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="This payment" Binding="{Binding Part, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" Width="116" ElementStyle="{StaticResource RightCell}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

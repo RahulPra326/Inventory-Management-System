@@ -7,7 +7,7 @@ public static class Ui
 {
     private const string Title = "Inventory Management";
 
-    private static Window? Owner => Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
+    public static Window? Owner => Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
                                     ?? Application.Current?.MainWindow;
 
     public static void Info(string message) => Show(message, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -27,7 +27,8 @@ public static class Ui
     public static bool Try(Action action)
     {
         try { action(); return true; }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Microsoft.EntityFrameworkCore.DbUpdateException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Microsoft.EntityFrameworkCore.DbUpdateException
+                                       or System.IO.IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
             Error(ex.GetBaseException().Message);
             return false;

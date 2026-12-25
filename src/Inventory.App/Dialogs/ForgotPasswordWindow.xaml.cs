@@ -7,8 +7,12 @@ public partial class ForgotPasswordWindow : Window
 {
     public string Username => UsernameBox.Text.Trim();
 
-    public ForgotPasswordWindow(string username)
+    private readonly int? _shopId;
+
+    /// <param name="shopId">The business chosen on the sign-in screen; its recovery code is the one that works.</param>
+    public ForgotPasswordWindow(string username, int? shopId = null)
     {
+        _shopId = shopId;
         InitializeComponent();
         UsernameBox.Text = username;
         Loaded += (_, _) => (string.IsNullOrWhiteSpace(username) ? UsernameBox : (UIElement)CodeBox).Focus();
@@ -24,7 +28,7 @@ public partial class ForgotPasswordWindow : Window
         string newCode;
         try
         {
-            newCode = AppServices.Auth.ResetPasswordWithRecoveryCode(UsernameBox.Text, CodeBox.Text, PasswordBox.Password);
+            newCode = AppServices.Auth.ResetPasswordWithRecoveryCode(UsernameBox.Text, CodeBox.Text, PasswordBox.Password, _shopId);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {

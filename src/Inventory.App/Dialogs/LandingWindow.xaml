@@ -1,0 +1,93 @@
+<Window x:Class="Inventory.App.Dialogs.LandingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Inventory.App.Controls"
+        Title="Inventory Management" Width="860" Height="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Style="{StaticResource AppWindow}" Background="{DynamicResource PageBrush}">
+    <Window.Resources>
+        <!-- A large clickable card: icon, title and a short line of help. Tag = icon glyph. -->
+        <Style x:Key="ChoiceTile" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1.5" CornerRadius="12" Padding="20,18">
+                            <DockPanel>
+                                <Border x:Name="IconBox" DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="10"
+                                        Background="{DynamicResource PrimarySoftBrush}" VerticalAlignment="Center" Margin="0,0,18,0">
+                                    <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" FontSize="22"
+                                               Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                           Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
+                                <Setter TargetName="IconBox" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!-- Brand panel with the logo spot -->
+        <Border Background="{DynamicResource SidebarBrush}">
+            <StackPanel VerticalAlignment="Center" Margin="40,0">
+                <!-- Logo spot: the shop's logo, or its initials, or a store icon before any business is registered. -->
+                <c:ShopBadge x:Name="Badge" Width="96" Height="96" CornerRadius="20" HorizontalAlignment="Left" />
+                <TextBlock x:Name="ShopNameText" Text="Inventory Management" Foreground="{DynamicResource SidebarTitleBrush}"
+                           FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,24,0,0" />
+                <TextBlock x:Name="TaglineText" Text="Stock, billing and purchases in one place." Foreground="{DynamicResource SidebarMutedBrush}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Choices -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="56,0">
+            <TextBlock Text="Welcome" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock x:Name="IntroText" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,24"
+                       Text="Register your business to get started, or sign in if it is already set up." />
+
+            <Button x:Name="RegisterTile" Style="{StaticResource ChoiceTile}" Tag="&#xE710;" Click="Register_Click">
+                <StackPanel>
+                    <TextBlock Text="Register your business" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="RegisterHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"
+                               Text="Set up your shop, store type and owner account." />
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="LoginTile" Style="{StaticResource ChoiceTile}" Tag="&#xE77B;" Margin="0,14,0,0" Click="Login_Click">
+                <StackPanel>
+                    <TextBlock Text="Sign in" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="LoginHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"
+                               Text="For the owner and staff of a registered business." />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

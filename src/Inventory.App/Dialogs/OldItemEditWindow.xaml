@@ -1,0 +1,54 @@
+<Window x:Class="Inventory.App.Dialogs.OldItemEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Old item" Width="500" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <StackPanel Margin="20">
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Description *" Margin="0,0,0,5" />
+        <TextBox x:Name="DescriptionBox" AutomationProperties.Name="Description" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Metal" />
+                <ComboBox x:Name="MetalBox" IsEditable="True" AutomationProperties.Name="Metal" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Purity" />
+                <ComboBox x:Name="PurityBox" IsEditable="True" AutomationProperties.Name="Purity" />
+            </StackPanel>
+            <StackPanel Grid.Column="0" Grid.Row="1">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Gross weight (g)" />
+                <TextBox x:Name="GrossBox" AutomationProperties.Name="Gross weight (g)" TextChanged="Number_TextChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Grid.Row="1">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Less weight: stones, dirt (g)" />
+                <TextBox x:Name="LessBox" AutomationProperties.Name="Less weight: stones, dirt (g)" TextChanged="Number_TextChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="0" Grid.Row="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Buying rate per gram" />
+                <TextBox x:Name="RateBox" AutomationProperties.Name="Buying rate per gram" TextChanged="Number_TextChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Grid.Row="2">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Deduction % (melting, wastage)" />
+                <TextBox x:Name="DeductionBox" AutomationProperties.Name="Deduction % (melting, wastage)" TextChanged="Number_TextChanged" />
+            </StackPanel>
+        </Grid>
+        <Button x:Name="SuggestButton" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="Suggest_Click" />
+        <TextBlock x:Name="NetText" Style="{StaticResource Muted}" Margin="0,6,0,0" />
+        <TextBlock Style="{StaticResource FieldLabel}" Text="Value (worked out, or type it yourself) *" />
+        <TextBox x:Name="ValueBox" AutomationProperties.Name="Value" FontSize="16" FontWeight="SemiBold" TextChanged="Value_TextChanged" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="OK" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Ok_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

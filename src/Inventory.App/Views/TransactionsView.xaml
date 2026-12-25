@@ -3,30 +3,63 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitle}" Text="Bills and history" />
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Button DockPanel.Dock="Right" Content="View / print" Style="{StaticResource PrimaryButton}" Command="{Binding OpenCommand}" />
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0" />
-                <DatePicker SelectedDate="{Binding From}" Width="130" />
-                <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0,6,0" />
-                <DatePicker SelectedDate="{Binding To}" Width="130" />
-                <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" DisplayMemberPath="Label" Width="160" Margin="12,0,0,0" />
-                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="220" Margin="8,0,0,0"
-                         ToolTip="Search by bill number or customer/supplier name" />
-            </StackPanel>
-        </DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding Summary}" Margin="0,8,0,0" />
-        <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True" MouseDoubleClick="Grid_MouseDoubleClick">
+        <WrapPanel DockPanel.Dock="Top">
+            <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,8" />
+            <DatePicker SelectedDate="{Binding From}" Width="130" Margin="0,0,0,8" />
+            <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0,6,8" />
+            <DatePicker SelectedDate="{Binding To}" Width="130" Margin="0,0,12,8" />
+            <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" DisplayMemberPath="Label" Width="160" Margin="0,0,8,8" />
+            <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" DisplayMemberPath="Label" Width="160" Margin="0,0,8,8" AutomationProperties.Name="Cancelled bills" />
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="220" Margin="0,0,8,8" Tag="Search bill no. or name"
+                     ToolTip="Search by bill number or customer/supplier name" />
+        </WrapPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Button Content="View / print" Style="{StaticResource PrimaryButton}" Command="{Binding OpenCommand}" Margin="0,0,8,8" />
+            <Button Content="{Binding SettleLabel}" Command="{Binding SettleCommand}" Margin="0,0,8,8" ToolTip="Receive or pay what is still unpaid on the selected bill" />
+            <Button Content="Return items" Command="{Binding ReturnCommand}" Margin="0,0,8,8" ToolTip="Customer return from the selected sale" />
+            <Button Content="Cancel bill" Style="{StaticResource DangerButton}" Command="{Binding CancelCommand}" Margin="0,0,8,8"
+                    Visibility="{Binding IsOwner, Converter={StaticResource BoolToVis}}" />
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,8,0,0" />
+        <!-- Every column has a MinWidth so amounts are never cut off; a narrow window scrolls sideways instead. -->
+        <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True" MouseDoubleClick="Grid_MouseDoubleClick"
+                  HorizontalScrollBarVisibility="Auto">
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                    <Setter Property="Padding" Value="6,9" />
+                </Style>
+                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                    <Setter Property="Padding" Value="6,0" />
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Txn.IsCancelled}" Value="True">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Number" Binding="{Binding Number}" Width="110" />
-                <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat='dd-MM-yyyy HH:mm'}" Width="140" />
-                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120" />
-                <DataGridTextColumn Header="Customer / supplier" Binding="{Binding Party.Name}" Width="2*" />
-                <DataGridTextColumn Header="Total" Binding="{Binding Total, Converter={StaticResource Money}}" Width="120" ElementStyle="{StaticResource RightCell}" />
-                <DataGridTextColumn Header="Paid" Binding="{Binding PaidAmount, Converter={StaticResource Money}}" Width="120" ElementStyle="{StaticResource RightCell}" />
-                <DataGridTextColumn Header="Balance" Binding="{Binding Balance, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}" />
-                <DataGridTextColumn Header="Payment" Binding="{Binding PaymentMode}" Width="100" />
-                <DataGridTextColumn Header="By" Binding="{Binding User.Username}" Width="100" />
+                <DataGridTextColumn Header="Number" Binding="{Binding Txn.Number}" Width="82" MinWidth="82" />
+                <DataGridTextColumn Header="Date" Binding="{Binding Txn.Date, StringFormat='dd-MM-yy HH:mm'}" Width="108" MinWidth="108" />
+                <DataGridTextColumn Header="Type" Binding="{Binding TypeText}" Width="Auto" MinWidth="122" />
+                <DataGridTextColumn Header="Party" Binding="{Binding Txn.Party.Name}" Width="*" MinWidth="98">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="ToolTip" Value="{Binding Txn.Party.Name}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Total" Binding="{Binding Txn.Total, Converter={StaticResource Money}}" Width="96" MinWidth="96" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Old item" Binding="{Binding OldItemText}" Width="88" MinWidth="88" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Paid" Binding="{Binding PaidText}" Width="110" MinWidth="110" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Balance" Binding="{Binding BalanceText}" Width="124" MinWidth="124" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Payment" Binding="{Binding Txn.PaymentMode, Converter={StaticResource EnumLabel}}" Width="90" MinWidth="90" />
+                <DataGridTextColumn Header="By" Binding="{Binding Txn.User.Username}" Width="54" MinWidth="54" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

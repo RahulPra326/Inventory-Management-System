@@ -1,0 +1,54 @@
+<UserControl x:Class="Inventory.App.Controls.OldItemsList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="+ Add old item" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" />
+            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                       Text="Value = net weight × rate, less the deduction. Double-click an item to change it." />
+        </DockPanel>
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True" CanUserSortColumns="False"
+                  HorizontalScrollBarVisibility="Auto" MouseDoubleClick="Grid_MouseDoubleClick">
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                    <Setter Property="Padding" Value="6,9" />
+                </Style>
+                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                    <Setter Property="Padding" Value="6,0" />
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Old item" Width="*" MinWidth="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Description}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+                                <TextBlock Text="{Binding MetalText}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Gross" Binding="{Binding GrossWeight, StringFormat='0.###'}" Width="60" MinWidth="60" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Less" Binding="{Binding LessWeight, StringFormat='0.###'}" Width="54" MinWidth="54" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Net (g)" Binding="{Binding NetWeight, StringFormat='0.###'}" Width="60" MinWidth="60" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Rate" Binding="{Binding Rate, StringFormat='0.00'}" Width="72" MinWidth="72" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Deduct %" Binding="{Binding DeductionPercent, StringFormat='0.##'}" Width="68" MinWidth="68" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTextColumn Header="Value" Binding="{Binding Value, Converter={StaticResource Money}}" Width="100" MinWidth="100" ElementStyle="{StaticResource RightCell}" />
+                <DataGridTemplateColumn Width="76" MinWidth="76">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="11" FontWeight="Normal" Padding="0" Width="28" MinWidth="28" MinHeight="24" ToolTip="Edit"
+                                        AutomationProperties.Name="Edit old item"
+                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10" FontWeight="Normal" Padding="0" Width="28" MinWidth="28" MinHeight="24" Margin="6,0,0,0" ToolTip="Remove"
+                                        AutomationProperties.Name="Remove old item" Style="{StaticResource DangerButton}"
+                                        Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

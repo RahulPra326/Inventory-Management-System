@@ -9,6 +9,13 @@ public class AuthService
     private readonly Database _db;
     public AuthService(Database db) => _db = db;
 
+    /// <summary>Every business registered on this computer, by name, for the start page and sign-in.</summary>
+    public List<Shop> GetShops()
+    {
+        using var db = _db.Create();
+        return db.Shops.AsNoTracking().ToList().OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
     public bool HasAnyShop()
     {
         using var db = _db.Create();
@@ -21,12 +28,20 @@ public class AuthService
         ValidatePassword(password);
         if (string.IsNullOrWhiteSpace(shop.Name)) throw new ArgumentException("Shop name is required.");
         if (string.IsNullOrWhiteSpace(ownerUsername)) throw new ArgumentException("Username is required.");
+        shop.Name = shop.Name.Trim();
+        // Most small shops are not registered, so without a GSTIN the answer is No.
+        shop.GstRegistered ??= !string.IsNullOrWhiteSpace(shop.TaxNumber);
+        ShopService.CheckGst(shop);
 
         var t = ShopTemplates.Get(template);
-        shop.PricingMode = t.Pricing;
+        ShopService.ApplyFeatures(shop, template, t);
         shop.DefaultTaxRate = t.TaxRate;
 
         using var db = _db.Create();
+        // Several businesses can share one computer; the sign-in list tells them apart by name.
+        var lower = shop.Name.ToLower();
+        if (db.Shops.Any(s => s.Name.ToLower() == lower))
+            throw new InvalidOperationException($"A business named '{shop.Name}' is already registered on this computer. Choose another name.");
         using var tx = db.Database.BeginTransaction();
         db.Shops.Add(shop);
         db.SaveChanges();
@@ -45,19 +60,46 @@ public class AuthService
             db.CustomFieldDefs.Add(f);
         }
         db.SaveChanges();
+        RateService.AddDefaultRows(db, shop);
+        db.SaveChanges();
         tx.Commit();
         return shop;
     }
 
-    /// <summary>Returns the user and shop when the credentials are right, otherwise null.</summary>
-    public (User user, Shop shop)? Login(string username, string password)
+    /// <summary>Signs in to one business. Returns the user and shop when the credentials are right, otherwise null.</summary>
+    public (User user, Shop shop)? Login(int shopId, string username, string password)
     {
         using var db = _db.Create();
         var name = username.Trim().ToLowerInvariant();
-        var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == name && u.IsActive);
+        var user = db.Users.AsNoTracking().FirstOrDefault(u => u.ShopId == shopId && u.Username == name && u.IsActive);
         if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
         var shop = db.Shops.AsNoTracking().First(s => s.Id == user.ShopId);
         return (user, shop);
+    }
+
+    /// <summary>
+    /// Signs in without naming the business: the first business (oldest first) where this username and
+    /// password match. Fine when the computer holds one business; the app itself always names the business.
+    /// </summary>
+    public (User user, Shop shop)? Login(string username, string password)
+    {
+        List<int> shopIds;
+        using (var db = _db.Create())
+        {
+            var name = username.Trim().ToLowerInvariant();
+            shopIds = db.Users.Where(u => u.Username == name && u.IsActive).OrderBy(u => u.ShopId).Select(u => u.ShopId).ToList();
+        }
+        foreach (var id in shopIds)
+            if (Login(id, username, password) is { } ok) return ok;
+        return null;
+    }
+
+    /// <summary>Asks for the password again before something that cannot be undone. True only for an active owner's own password.</summary>
+    public bool IsOwnerPassword(int userId, string password)
+    {
+        using var db = _db.Create();
+        var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Id == userId && u.IsActive && u.Role == UserRole.Owner);
+        return user != null && BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
     }
 
     public List<User> GetUsers(int shopId)
@@ -139,7 +181,7 @@ public class AuthService
     /// Sets a new password using the shop's recovery code. The used code stops working and a
     /// new one is returned, which must be shown to the owner.
     /// </summary>
-    public string ResetPasswordWithRecoveryCode(string username, string recoveryCode, string newPassword)
+    public string ResetPasswordWithRecoveryCode(string username, string recoveryCode, string newPassword, int? shopId = null)
     {
         ValidatePassword(newPassword);
         const string failed = "The username or recovery code is not right.";
@@ -148,7 +190,7 @@ public class AuthService
         if (name.Length == 0) throw new InvalidOperationException("Enter your username.");
 
         using var db = _db.Create();
-        var candidates = db.Users.Where(u => u.Username == name).ToList();
+        var candidates = db.Users.Where(u => u.Username == name && (shopId == null || u.ShopId == shopId)).ToList();
         if (candidates.Count > 0 && candidates.All(u => db.Shops.Where(s => s.Id == u.ShopId).Select(s => s.RecoveryCodeHash).First().Length == 0))
             throw new InvalidOperationException(
                 "This shop has no recovery code yet, so the password cannot be reset here. " +

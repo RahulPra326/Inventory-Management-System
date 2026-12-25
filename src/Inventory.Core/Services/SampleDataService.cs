@@ -73,10 +73,15 @@ public class SampleDataService
                     _ => "Sample"
                 };
             }
+            var makingType = MakingChargeType.None;
+            var makingValue = 0m;
+            if (shop.UseMakingCharges && item.Fields.TryGetValue("Making charge", out var making))
+                PricingService.TryParseMaking(making, out makingType, out makingValue);
             var product = _products.Save(new Product
             {
                 ShopId = shopId, Sku = item.Sku, Name = item.Name, CategoryId = category.Id, Unit = item.Unit,
-                CostPrice = item.Cost, SalePrice = item.Sale, TaxRate = shop.DefaultTaxRate, ReorderLevel = item.Reorder
+                CostPrice = item.Cost, SalePrice = item.Sale, TaxRate = shop.DefaultTaxRate, ReorderLevel = item.Reorder,
+                MakingType = makingType, MakingValue = makingValue
             }, values);
             created.Add((product, item));
         }
@@ -108,7 +113,7 @@ public class SampleDataService
             ProductId = l.product.Id, Qty = 1, Rate = l.item.Sale, TaxRate = shop.DefaultTaxRate
         }).ToList();
         if (inputs.Count == 0) return;
-        var total = TxnService.CalculateTotals(inputs, 0).Total;
+        var total = TxnService.CalculateTotals(inputs, 0, chargeTax: shop.ChargesGst).Total;
         _txns.Save(shopId, userId, new TxnInput
         {
             Type = TxnType.Sale, Date = date, PartyId = partyId, PaymentMode = PaymentMode.Upi,
@@ -130,16 +135,16 @@ public class SampleDataService
             };
             return new[]
             {
-                new Item("DEMO-001", "Gold ring, plain band", "Rings", "pcs", 52000, 58500, 3, 1, J("Gold", "22K", "8.2", "8.0", "2500", "AB12C3")),
-                new Item("DEMO-002", "Gold ring with stone", "Rings", "pcs", 41000, 47000, 2, 1, J("Gold", "18K", "6.5", "5.9", "3200", "AB12C4")),
-                new Item("DEMO-003", "Gold chain, 20 inch", "Chains", "pcs", 98000, 109000, 2, 1, J("Gold", "22K", "15.4", "15.2", "4500", "AB12C5")),
-                new Item("DEMO-004", "Gold earrings, jhumka", "Earrings", "pair", 61000, 69000, 4, 2, J("Gold", "22K", "9.8", "9.3", "5200", "AB12C6")),
-                new Item("DEMO-005", "Gold bangle, set of 2", "Bangles", "set", 160000, 176000, 1, 1, J("Gold", "22K", "24.6", "24.0", "8000", "AB12C7")),
+                new Item("DEMO-001", "Gold ring, plain band", "Rings", "pcs", 52000, 58500, 3, 1, J("Gold", "22K", "8.2", "8.0", "450/g", "AB12C3")),
+                new Item("DEMO-002", "Gold ring with stone", "Rings", "pcs", 41000, 47000, 2, 1, J("Gold", "18K", "6.5", "5.9", "12%", "AB12C4")),
+                new Item("DEMO-003", "Gold chain, 20 inch", "Chains", "pcs", 98000, 109000, 2, 1, J("Gold", "22K", "15.4", "15.2", "350/g", "AB12C5")),
+                new Item("DEMO-004", "Gold earrings, jhumka", "Earrings", "pair", 61000, 69000, 4, 2, J("Gold", "22K", "9.8", "9.3", "14%", "AB12C6")),
+                new Item("DEMO-005", "Gold bangle, set of 2", "Bangles", "set", 160000, 176000, 1, 1, J("Gold", "22K", "24.6", "24.0", "400/g", "AB12C7")),
                 new Item("DEMO-006", "Diamond pendant", "Pendants", "pcs", 72000, 85000, 2, 1, J("Gold", "18K", "4.2", "3.8", "6000", "AB12C8")),
-                new Item("DEMO-007", "Gold necklace, temple design", "Necklaces", "pcs", 245000, 268000, 1, 1, J("Gold", "22K", "36.5", "35.8", "12000", "AB12C9")),
-                new Item("DEMO-008", "Silver anklets (payal)", "Silver items", "pair", 4200, 5200, 10, 4, J("Silver", "925 Silver", "45.0", "44.0", "600", "")),
+                new Item("DEMO-007", "Gold necklace, temple design", "Necklaces", "pcs", 245000, 268000, 1, 1, J("Gold", "22K", "36.5", "35.8", "15%", "AB12C9")),
+                new Item("DEMO-008", "Silver anklets (payal)", "Silver items", "pair", 4200, 5200, 10, 4, J("Silver", "925 Silver", "45.0", "44.0", "15/g", "")),
                 new Item("DEMO-009", "Silver coin, 10 g", "Silver items", "pcs", 950, 1150, 20, 5, J("Silver", "925 Silver", "10.0", "10.0", "50", "")),
-                new Item("DEMO-010", "Platinum couple bands", "Rings", "pair", 88000, 99000, 1, 1, J("Platinum", "18K", "12.0", "11.6", "5000", "")),
+                new Item("DEMO-010", "Platinum couple bands", "Rings", "pair", 88000, 99000, 1, 1, J("Platinum", "18K", "12.0", "11.6", "8%", "")),
             };
         }
         if (Has("Size") && Has("Colour"))

@@ -17,7 +17,7 @@ public partial class App : Application
         try
         {
             AppServices.Initialize(new Database(Database.DefaultPath));
-            TakeDailyBackup();
+            AppServices.TakeDailyBackup();
         }
         catch (Exception ex)
         {
@@ -27,29 +27,39 @@ public partial class App : Application
             return;
         }
 
-        if (!AppServices.Auth.HasAnyShop())
-        {
-            var setup = new SetupWindow();
-            if (setup.ShowDialog() != true) { Shutdown(); return; }
-        }
-        ShowLogin();
+        ShowLanding();
     }
 
-    /// <summary>One automatic copy of the data per day in the backups folder; the newest 10 are kept.</summary>
-    private static void TakeDailyBackup()
+    /// <summary>
+    /// Shows the start page (Register business / Sign in) until someone signs in to a business, then the main window.
+    /// Closing the start page exits the app. Back on the register or sign-in screen returns to it.
+    /// </summary>
+    public void ShowLanding()
     {
-        try { AppServices.Database.DailyBackup(DateTime.Today); }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        string? signInAs = null;
+        int? signInShop = null;
+        var register = false;
+        while (true)
         {
-            // A failed automatic backup must not stop the shop from working; the next start tries again.
+            // Right after registering, go straight to sign-in with the new business and owner filled in.
+            if (signInAs == null && !register)
+            {
+                var landing = new LandingWindow();
+                if (landing.ShowDialog() != true) { Shutdown(); return; }
+                register = landing.Choice == LandingChoice.Register;
+            }
+            if (register)
+            {
+                register = false;
+                var setup = new SetupWindow();
+                if (setup.ShowDialog() == true) (signInShop, signInAs) = (setup.ShopId, setup.OwnerUsername);
+                continue;
+            }
+            var login = new LoginWindow(signInShop, signInAs);
+            (signInShop, signInAs) = (null, null);
+            if (login.ShowDialog() == true) break;
+            register = login.RegisterRequested;
         }
-    }
-
-    /// <summary>Shows the login window, then the main window. Closing the login exits the app.</summary>
-    public void ShowLogin()
-    {
-        var login = new LoginWindow();
-        if (login.ShowDialog() != true) { Shutdown(); return; }
 
         // Shops created before password recovery existed get a recovery code on the owner's next sign-in.
         var session = AppServices.Session;
@@ -60,6 +70,9 @@ public partial class App : Application
                 "Your shop does not have a recovery code yet. If you forget your password, enter this code on the sign-in screen (Forgot password?) to set a new one.")
                 .ShowDialog();
         }
+
+        // Shops from before the GST choice existed: the owner is asked. Closed without an answer, it is asked again next time.
+        if (session.IsOwner && session.Shop!.GstRegistered == null) new GstWindow().ShowDialog();
 
         var main = new ShellWindow();
         MainWindow = main;

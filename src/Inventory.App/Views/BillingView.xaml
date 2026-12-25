@@ -11,13 +11,10 @@
         <!-- Left: items -->
         <DockPanel Margin="0,0,16,0">
             <StackPanel DockPanel.Dock="Top">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Title}" />
-                    <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="Label"
-                              Width="240" Margin="20,0,0,14" Visibility="{Binding ShowTypeChoice, Converter={StaticResource BoolToVis}}" />
-                </StackPanel>
-                <TextBlock Style="{StaticResource Muted}" Text="{Binding Hint}" Margin="0,0,0,6" />
+                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Muted}" Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" FontSize="15"
+                         Tag="Scan a tag or type a code or name, then press Enter"
                          PreviewKeyDown="SearchBox_PreviewKeyDown" />
                 <ListBox x:Name="MatchList" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}" MaxHeight="190"
                          MouseDoubleClick="MatchList_MouseDoubleClick" KeyDown="MatchList_KeyDown"
@@ -39,30 +36,91 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                <!-- A metal without a rate: ask for it right here, because the bill cannot be saved without it. -->
+                <ItemsControl ItemsSource="{Binding BillRates}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource WarningBackBrush}" CornerRadius="6" Padding="12,6" Margin="0,8,0,0"
+                                    Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <TextBox DockPanel.Dock="Right" Width="110" TextAlignment="Right" Padding="6,4" AutomationProperties.Name="{Binding Warning}"
+                                             Text="{Binding Rate, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+                                    <TextBlock Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <Run Text="{Binding Warning, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" (per gram), or type a price on the item." />
+                                    </TextBlock>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
-            <DataGrid ItemsSource="{Binding Lines}" Margin="0,12,0,0" CanUserSortColumns="False" HorizontalScrollBarVisibility="Auto">
+            <!-- Every column has a MinWidth so figures are never cut off; a narrow window scrolls sideways instead.
+                 LostFocus makes the other figures follow as soon as a cell is left, not only when the row is. -->
+            <DataGrid x:Name="LinesGrid" ItemsSource="{Binding Lines}" Margin="0,12,0,0" CanUserSortColumns="False" HorizontalScrollBarVisibility="Auto"
+                      SizeChanged="LinesGrid_SizeChanged">
+                <DataGrid.Resources>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                        <Setter Property="Padding" Value="6,9" />
+                    </Style>
+                    <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                        <Setter Property="Padding" Value="6,0" />
+                    </Style>
+                    <!-- Items not priced by weight have no making charge: leave the cell blank. -->
+                    <Style x:Key="MakingCell" TargetType="TextBlock" BasedOn="{StaticResource RightCell}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasWeight}" Value="False">
+                                <Setter Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="Item" Width="*" MinWidth="220" IsReadOnly="True">
+                    <DataGridTemplateColumn Header="Item" Width="*" MinWidth="120" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Product}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Product}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Product}" />
+                                    <TextBlock FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                                <Setter Property="Text" Value="{Binding Details}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="Narrow">
+                                                        <Setter Property="Text" Value="{Binding ShortDetails}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Stock" Binding="{Binding StockAvailable, StringFormat='0.###'}" IsReadOnly="True" Width="58" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTextColumn Header="Qty" Binding="{Binding Qty, StringFormat='0.###'}" Width="58" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTextColumn Header="Unit" Binding="{Binding Product.Unit}" IsReadOnly="True" Width="48" />
-                    <DataGridTextColumn Header="Rate" Binding="{Binding Rate, StringFormat='0.00'}" Width="92" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTextColumn Header="Disc." Binding="{Binding Discount, StringFormat='0.00'}" Width="66" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTextColumn Header="Tax %" Binding="{Binding TaxRate, StringFormat='0.##'}" Width="56" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTextColumn Header="Amount" Binding="{Binding Amount, Converter={StaticResource Money}}" IsReadOnly="True" Width="104" ElementStyle="{StaticResource RightCell}" />
-                    <DataGridTemplateColumn Width="40">
+                    <DataGridTextColumn x:Name="StockColumn" Header="Stock" Binding="{Binding StockAvailable, StringFormat='0.###'}" IsReadOnly="True" Width="56" MinWidth="56" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn Header="Qty" Binding="{Binding Qty, StringFormat='0.###', UpdateSourceTrigger=LostFocus}" Width="44" MinWidth="44" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn x:Name="UnitColumn" Header="Unit" Binding="{Binding Product.Unit}" IsReadOnly="True" Width="48" MinWidth="48" />
+                    <DataGridTextColumn x:Name="WeightColumn" Header="Wt (g)" Binding="{Binding Weight, StringFormat='0.###'}" IsReadOnly="True" Width="60" MinWidth="60" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn x:Name="MakingPercentColumn" Header="Making %" Binding="{Binding MakingPercent, StringFormat='0.##', UpdateSourceTrigger=LostFocus}" Width="70" MinWidth="70" ElementStyle="{StaticResource MakingCell}" />
+                    <DataGridTextColumn x:Name="MakingColumn" Header="Making" Binding="{Binding MakingCharge, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" Width="74" MinWidth="74" ElementStyle="{StaticResource MakingCell}" />
+                    <DataGridTextColumn x:Name="RateColumn" Header="Rate" Binding="{Binding Rate, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" Width="82" MinWidth="82" ElementStyle="{StaticResource RightCell}">
+                        <DataGridTextColumn.CellStyle>
+                            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                <Setter Property="Padding" Value="6,0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NeedsPrice}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource WarningBackBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.CellStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn x:Name="DiscColumn" Header="Disc." Binding="{Binding Discount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" Width="60" MinWidth="60" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn x:Name="TaxColumn" Header="Tax %" Binding="{Binding TaxRate, StringFormat='0.##', UpdateSourceTrigger=LostFocus}" Width="50" MinWidth="50" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTextColumn x:Name="AmountColumn" Header="Amount" Binding="{Binding Amount, Converter={StaticResource Money}}" IsReadOnly="True" Width="102" MinWidth="102" ElementStyle="{StaticResource RightCell}" />
+                    <DataGridTemplateColumn Width="42" MinWidth="42">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10" FontWeight="Normal" Padding="7,0" MinHeight="24" ToolTip="Remove" Style="{StaticResource DangerButton}"
+                                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10" FontWeight="Normal" Padding="0" Width="28" MinWidth="28" MinHeight="24" ToolTip="Remove" Style="{StaticResource DangerButton}"
                                         Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                         CommandParameter="{Binding}" />
                             </DataTemplate>
@@ -76,28 +134,41 @@
         <Border Grid.Column="1" Style="{StaticResource Card}" Padding="18">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom">
-                    <Grid>
+                    <Grid Visibility="{Binding ShowPayment, Converter={StaticResource BoolToVis}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="24" />
-                            <RowDefinition Height="24" />
                             <RowDefinition Height="36" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="Subtotal" Style="{StaticResource Muted}" />
                         <TextBlock Grid.Column="1" Text="{Binding Totals.Subtotal, Converter={StaticResource Money}}" />
-                        <TextBlock Grid.Row="1" Text="Tax" Style="{StaticResource Muted}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Totals.Tax, Converter={StaticResource Money}}" />
-                        <TextBlock Grid.Row="2" Text="Bill discount" Style="{StaticResource Muted}" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="2" Grid.Column="1" Width="100" TextAlignment="Right" Padding="6,4" VerticalAlignment="Center"
+                        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Height="24" Visibility="{Binding ShowTax, Converter={StaticResource BoolToVis}}">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Totals.Tax, Converter={StaticResource Money}}" />
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding Totals.Taxable, Converter={StaticResource Money}, StringFormat='Tax on {0}'}" />
+                        </DockPanel>
+                        <TextBlock Grid.Row="1" Text="Bill discount" Style="{StaticResource Muted}" VerticalAlignment="Center"
+                                   ToolTip="Taken off before tax and shared over the items" />
+                        <TextBox Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Bill discount" Width="100" TextAlignment="Right" Padding="6,4" VerticalAlignment="Center"
                                  Text="{Binding BillDiscount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
-                        <Border Grid.Row="3" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,8,0,0">
+                        <DockPanel Grid.Row="3" Grid.ColumnSpan="2" Height="36" Margin="0,4,0,0" Visibility="{Binding ShowOldItem, Converter={StaticResource BoolToVis}}"
+                                   ToolTip="Value of the old item the customer gives in exchange. It is taken off after tax and discount.">
+                            <TextBox DockPanel.Dock="Right" Width="100" TextAlignment="Right" Padding="6,4" VerticalAlignment="Center"
+                                     AutomationProperties.Name="Old item price" IsReadOnly="{Binding HasOldItemRows}"
+                                     Text="{Binding OldItemValue, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+                            <Button DockPanel.Dock="Right" Content="Details" Style="{StaticResource LinkButton}" Command="{Binding EditOldItemsCommand}"
+                                    VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Enter old items one by one with weight, purity and rate" />
+                            <TextBlock Text="Old item price" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Grid.Row="4" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,8,0,0">
                             <DockPanel>
-                                <TextBlock Text="{Binding Totals.Total, Converter={StaticResource Money}}" DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold" />
-                                <TextBlock Text="Total" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding AmountToPay, Converter={StaticResource Money}}" DockPanel.Dock="Right" FontSize="22" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding TotalLabel}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
                     </Grid>
@@ -110,17 +181,26 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Style="{StaticResource FieldLabel}" Text="Payment mode" Margin="0,6,0,4" />
-                            <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding PaymentMode}" />
+                            <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding PaymentMode}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumLabel}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Amount paid" Margin="0,6,0,4" />
-                            <TextBox Text="{Binding PaidAmount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" TextAlignment="Right" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PaidLabel}" Margin="0,6,0,4" />
+                            <TextBox AutomationProperties.Name="{Binding PaidLabel}" Text="{Binding PaidAmount, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" TextAlignment="Right" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding Balance, Converter={StaticResource Money}, StringFormat='Balance due: {0}'}" Margin="0,6,0,0"
-                               Style="{StaticResource Muted}" Visibility="{Binding ShowPayment, Converter={StaticResource BoolToVis}}" />
+                    <DockPanel Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" Content="Clear bill" Style="{StaticResource LinkButton}" Command="{Binding ClearCommand}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BalanceText}" VerticalAlignment="Center"
+                                   Style="{StaticResource Muted}" Visibility="{Binding ShowPayment, Converter={StaticResource BoolToVis}}" />
+                    </DockPanel>
 
-                    <Grid Margin="0,14,0,0">
+                    <Grid Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="8" />
@@ -130,7 +210,6 @@
                                 Visibility="{Binding HasParty, Converter={StaticResource BoolToVis}}" />
                         <Button Grid.Column="2" Content="Save" Command="{Binding SaveCommand}" />
                     </Grid>
-                    <Button Content="Clear bill" Style="{StaticResource LinkButton}" Command="{Binding ClearCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" />
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,8">
@@ -139,25 +218,42 @@
                         <DatePicker SelectedDate="{Binding Date}" />
 
                         <StackPanel Visibility="{Binding HasParty, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PartyLabel}" Margin="0,10,0,4" />
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="+ New" Margin="6,0,0,0" Padding="10,0" Command="{Binding NewPartyCommand}" />
-                                <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" IsEditable="False" />
+                            <DockPanel Margin="0,10,0,4">
+                                <Button DockPanel.Dock="Right" Content="+ New contact" Style="{StaticResource LinkButton}" VerticalAlignment="Center" Command="{Binding NewPartyCommand}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PartyLabel}" Margin="0" VerticalAlignment="Center" />
                             </DockPanel>
+                            <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" IsEditable="False">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding ShowRate, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Today's rate per gram" Margin="0,10,0,4" />
-                            <TextBox Text="{Binding CurrentRate, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
-                            <Border Background="{DynamicResource WarningBackBrush}" CornerRadius="6" Padding="8,6" Margin="0,6,0,0"
-                                    Visibility="{Binding NeedsRate, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" FontSize="12"
-                                           Text="Enter today's rate. Until then, items use their fixed sale price instead of weight × rate." />
-                            </Border>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Today's rates per gram" Margin="0,10,0,4" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Text="The rates of the items on this bill appear here."
+                                       Visibility="{Binding BillRates.Count, Converter={StaticResource CountToVis}, ConverterParameter=Invert}" />
+                            <ItemsControl ItemsSource="{Binding BillRates}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,4">
+                                            <DockPanel>
+                                                <TextBox DockPanel.Dock="Right" Width="110" TextAlignment="Right" Padding="6,4" AutomationProperties.Name="{Binding Label}"
+                                                         Text="{Binding Rate, StringFormat='0.00', UpdateSourceTrigger=LostFocus}" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                            <TextBlock Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Text="Until a rate is entered, these items use their fixed sale price."
+                                                       Visibility="{Binding UsesSalePrice, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="Notes" Margin="0,10,0,4" />
-                        <TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="44" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                        <TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="40" TextWrapping="Wrap" VerticalContentAlignment="Top" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

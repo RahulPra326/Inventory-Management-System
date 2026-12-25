@@ -2,10 +2,18 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Inventory.App.Dialogs;
 using Inventory.Core.Models;
+using Inventory.Core.Services;
 
 namespace Inventory.App.ViewModels;
 
 public record PartyFilter(PartyType? Type, string Label);
+
+/// <summary>A customer or supplier with what is unpaid in each direction.</summary>
+public record PartyRow(Party Party, PartyDues Dues)
+{
+    public string OwesText => Dues.OwesShop > 0 ? Helpers.Format.Money(Dues.OwesShop) : "";
+    public string OwedText => Dues.OwedByShop > 0 ? Helpers.Format.Money(Dues.OwedByShop) : "";
+}
 
 public partial class PartiesViewModel : ObservableObject
 {
@@ -15,11 +23,14 @@ public partial class PartiesViewModel : ObservableObject
     };
     public bool IsOwner => AppServices.Session.IsOwner;
 
-    [ObservableProperty] private List<Party> _items = new();
+    [ObservableProperty] private List<PartyRow> _items = new();
+    /// <summary>Only those with something unpaid.</summary>
+    [ObservableProperty] private bool _withDuesOnly;
     [ObservableProperty] private PartyFilter _filter;
     [ObservableProperty] private string _searchText = "";
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(DeleteCommand))]
-    private Party? _selected;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(DeleteCommand), nameof(LedgerCommand))]
+    private PartyRow? _selectedRow;
+    private Party? Selected => SelectedRow?.Party;
 
     public PartiesViewModel()
     {
@@ -30,8 +41,23 @@ public partial class PartiesViewModel : ObservableObject
     partial void OnFilterChanged(PartyFilter value) => Refresh();
     partial void OnSearchTextChanged(string value) => Refresh();
 
-    private void Refresh() =>
-        Items = AppServices.Parties.List(AppServices.Session.ShopId, Filter.Type, SearchText);
+    partial void OnWithDuesOnlyChanged(bool value) => Refresh();
+
+    private void Refresh()
+    {
+        var dues = AppServices.Payments.Dues(AppServices.Session.ShopId);
+        var none = new PartyDues(0, 0);
+        Items = AppServices.Parties.List(AppServices.Session.ShopId, Filter.Type, SearchText)
+            .Select(p => new PartyRow(p, dues.GetValueOrDefault(p.Id, none))).Where(r => !WithDuesOnly || r.Dues != none).ToList();
+    }
+
+    /// <summary>The account of one customer or supplier, where payments are made and cancelled.</summary>
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void Ledger()
+    {
+        new LedgerWindow(Selected!).ShowDialog();
+        Refresh();
+    }
 
     [RelayCommand]
     private void Add()
@@ -57,7 +83,8 @@ public partial class PartiesViewModel : ObservableObject
     private void Delete()
     {
         if (!IsOwner) { Ui.Error("Only the owner can delete contacts."); return; }
-        if (!Ui.Confirm($"Delete {Selected!.Name}?")) return;
-        if (Ui.Try(() => AppServices.Parties.Delete(Selected.Id))) Refresh();
+        var party = Selected!;
+        if (!Ui.Confirm($"Delete {party.Name}?")) return;
+        if (Ui.Try(() => AppServices.Parties.Delete(party.Id))) Refresh();
     }
 }
